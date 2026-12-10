@@ -1,5 +1,6 @@
 """Exercise protocol routing without a real session, network, or Java runtime."""
 import json
+import re
 import subprocess
 from unittest.mock import Mock
 from urllib.parse import parse_qs, urlsplit
@@ -170,11 +171,25 @@ def test_web_client_routes_named_and_catalog_operations_without_java(operation, 
     query = parse_qs(urlsplit(request.full_url).query)
     assert query["os_type"] == ["web"]
     assert query["heybox_id"] == ["12345"]
-    assert "_rnd" not in query
+    if operation == "publish":
+        assert len(query["_rnd"]) == 1 and query["_rnd"][0].startswith("16:")
+        assert re.fullmatch(r"[0-9A-F]{32}", query["nonce"][0])
+        assert request.get_header("Content-type") == "application/x-www-form-urlencoded;charset=UTF-8"
+    else:
+        assert "_rnd" not in query
     assert {"_time", "nonce", "hkey", "version"} <= query.keys()
     assert request.get_header("Cookie") == "user_pkey=synthetic-session; user_heybox_id=12345;"
     assert request.get_method() == ("POST" if operation == "publish" else "GET")
     assert opened.call_count == 1
+
+
+def test_web_video_post_includes_v16_rnd(monkeypatch, no_java):
+    transport = Transport(config(protocol_mode="web"))
+    opened = capture(monkeypatch, transport)
+    transport.web_signed_request("/bbs/app/api/video-link/post", method="POST")
+    query = parse_qs(urlsplit(opened.call_args.args[0].full_url).query)
+    assert len(query["_rnd"]) == 1 and query["_rnd"][0].startswith("16:")
+    assert re.fullmatch(r"[0-9A-F]{32}", query["nonce"][0])
 
 
 def test_web_interaction_uses_web_for_validation_and_write(monkeypatch, no_java):

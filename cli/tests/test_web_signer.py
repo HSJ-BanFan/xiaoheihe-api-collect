@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
+import pytest
 from xhh_sdk.web_signer import (
     calc_hkey,
     calc_rnd,
+    calc_rnd_v16,
     generate_nonce,
     sign_web_request,
     RND_KEY,
@@ -58,3 +61,22 @@ def test_matches_current_official_creator_qr_request():
     # Captured from the unauthenticated Creator page, not computed by this module.
     assert calc_hkey("/account/get_qrcode_url/", 1791521842,
                      "DB8003B5757537F011FE6B4E71C42262") == "X27YI27"
+
+
+def test_calc_rnd_v16_vector_and_route_selection():
+    iv = bytes(range(12))
+    nonce = "0123456789ABCDEF0123456789ABCDEF"
+    expected = ("16:AAECAwQFBgcICQoLfkeZnJZGfM4uTamv9hPslIwrekJzKpip3WoO7J-NyPi6TamAEDR6bw4jWpVVay"
+                "UzjOqyFv336KZW5MZw4vt5suz7fpELOxcmTBkuBTsZC0Bx7Kn-TjVGiLVjdw")
+    assert calc_rnd_v16(1765363200, nonce, "/bbs/app/api/link/post", iv=iv) == expected
+    assert calc_rnd_v16(1765363200, nonce, "/bbs/app/api/link/post/", iv=iv) == expected
+    with pytest.raises(ValueError):
+        calc_rnd_v16(1765363200, "lowercase-not-hex", "/bbs/app/api/link/post", iv=iv)
+
+    for route in ("/bbs/app/api/link/post", "/bbs/app/api/video-link/post"):
+        quad = sign_web_request(route, timestamp=1765363200)
+        assert re.fullmatch(r"[0-9A-F]{32}", quad["nonce"])
+        assert quad["_rnd"].startswith("16:")
+
+    other_quad = sign_web_request("/bbs/app/link/tree", timestamp=1765363200)
+    assert other_quad["_rnd"].startswith("15:")

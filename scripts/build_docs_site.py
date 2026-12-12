@@ -25,6 +25,10 @@ EXTRA_SOURCES = (
     "cli/README.md",
     "cli/RELEASE.md",
     "signer/README.md",
+    "signer/THIRD-PARTY.md",
+    "skill-kit/xiaoheihe-publisher/SKILL.md",
+    "skill-kit/xiaoheihe-publisher/references/setup.md",
+    "skill-kit/xiaoheihe-publisher/references/publishing.md",
 )
 
 

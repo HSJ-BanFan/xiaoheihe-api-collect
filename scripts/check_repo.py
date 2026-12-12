@@ -25,6 +25,9 @@ PINNED_ASSETS = {
         "5bbfb77b4c2a26004879c1e1fbb76f6c6d98819f25e6027fe2a257c078a49071",
 }
 EXTERNAL_REFERENCE = re.compile(r"<image|<script|<use|\bhref\s*=|url\s*\(\s*['\"]?(?:https?:)?//", re.I)
+# README.md links to `data/` as the raw snapshot directory; the docs site does
+# not stage raw snapshot JSON files.
+ALLOWED_UNSTAGED_DIR_LINKS = frozenset({"data"})
 
 
 def files(root):
@@ -172,17 +175,137 @@ def check_reference(root):
     return errors
 
 
+def _mkdocs_nav_paths(text):
+    paths = []
+    in_nav = False
+    for line in text.splitlines():
+        if re.match(r"^nav\s*:", line):
+            in_nav = True
+            continue
+        if in_nav:
+            if line and not line[0].isspace() and not line.lstrip().startswith("#"):
+                break
+            match = re.match(r"""^\s*-\s*(?:[^:#]+:\s*)?['"]?([A-Za-z0-9_./-]+\.md)['"]?\s*(?:#.*)?$""", line)
+            if match:
+                paths.append(match.group(1))
+    return paths
+
+
+def _workflow_push_paths(text):
+    patterns = []
+    lines = text.splitlines()
+    push_indent = None
+    paths_indent = None
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if paths_indent is not None:
+            if indent <= paths_indent:
+                paths_indent = None
+            else:
+                match = re.match(r"""^-\s*['"]?([^'"#]+?)['"]?\s*(?:#.*)?$""", stripped)
+                if match:
+                    patterns.append(match.group(1).strip())
+                continue
+        if push_indent is not None and indent <= push_indent:
+            push_indent = None
+        if push_indent is None and re.match(r"^push\s*:", stripped):
+            push_indent = indent
+        elif push_indent is not None and re.match(r"^paths\s*:", stripped):
+            paths_indent = indent
+    return patterns
+
+
+def _matches_workflow_path(relative, patterns):
+    for pattern in patterns:
+        if pattern == relative:
+            return True
+        if pattern.endswith("/**") and relative.startswith(pattern[:-2]):
+            return True
+    return False
+
+
+def check_docs_site(root, *, extra_sources=None):
+    builder_path = root / "scripts" / "build_docs_site.py"
+    if not builder_path.is_file():
+        builder_path = ROOT / "scripts" / "build_docs_site.py"
+    spec = importlib.util.spec_from_file_location("build_docs_site", builder_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"could not load docs-site builder: {builder_path}")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    sources = tuple(extra_sources) if extra_sources is not None else tuple(builder.EXTRA_SOURCES)
+
+    errors = []
+    resolved_root = root.resolve()
+    staged_files = set()
+    for relative in ("README.md", *sources):
+        if (root / relative).is_file():
+            staged_files.add(relative)
+        else:
+            errors.append(f"missing docs-site source: {relative}")
+    for path in files(root):
+        relative = path.relative_to(root).as_posix()
+        if relative.startswith("docs/"):
+            staged_files.add(relative)
+            if relative.startswith("docs/assets/"):
+                staged_files.add("assets/" + relative.removeprefix("docs/assets/"))
+
+    for relative in sorted(staged_files):
+        if not relative.endswith(".md"):
+            continue
+        path = root / relative
+        if not path.is_file():
+            continue
+        text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for destination in re.findall(r"\[[^\]]*\]\(([^\s)]+)(?:\s+[^)]*)?\)", text):
+            url = urlsplit(destination.strip("<>"))
+            if url.scheme or destination.startswith("//"):
+                continue
+            target = (path.parent / unquote(url.path)).resolve() if url.path else path.resolve()
+            if target != resolved_root and resolved_root not in target.parents:
+                errors.append(f"docs-site link leaves project: {relative} -> {destination}")
+                continue
+            target_rel = target.relative_to(resolved_root).as_posix()
+            if target.is_dir():
+                if target_rel in ALLOWED_UNSTAGED_DIR_LINKS:
+                    continue
+                if not any(item.startswith(target_rel + "/") for item in staged_files):
+                    errors.append(f"unstaged docs-site directory link: {relative} -> {destination}")
+                continue
+            if target_rel not in staged_files:
+                errors.append(f"unstaged docs-site link: {relative} -> {destination} (missing {target_rel})")
+            elif url.fragment and target.is_file() and target.suffix == ".md" and unquote(url.fragment) not in anchors(target.read_text(encoding="utf-8")):
+                errors.append(f"broken docs-site anchor: {relative} -> {destination}")
+
+    mkdocs_path = root / "mkdocs.yml"
+    if mkdocs_path.is_file():
+        for nav_path in _mkdocs_nav_paths(mkdocs_path.read_text(encoding="utf-8")):
+            if nav_path not in staged_files:
+                errors.append(f"unstaged mkdocs nav entry: {nav_path}")
+
+    workflow_path = root / ".github" / "workflows" / "docs-site.yml"
+    if workflow_path.is_file():
+        patterns = _workflow_push_paths(workflow_path.read_text(encoding="utf-8"))
+        for relative in ("README.md", *sources):
+            if not _matches_workflow_path(relative, patterns):
+                errors.append(f"docs-site workflow trigger missing staged source: {relative}")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args()
-    errors = scan_files(args.root) + check_links(args.root) + check_reference(args.root)
+    errors = scan_files(args.root) + check_links(args.root) + check_docs_site(args.root) + check_reference(args.root)
     for error in errors:
         print(error)
     if errors:
         print(f"FAIL: {len(errors)} repository checks")
         return 1
-    print("PASS: reference counts, generated files, CLI path parity, Markdown links, privacy checks, and pinned assets")
+    print("PASS: reference counts, generated files, CLI path parity, Markdown links, docs-site staging, privacy checks, and pinned assets")
     return 0
 
 

@@ -4,7 +4,13 @@
 
 ## 候选版本
 
-当前 Python CLI 候选版为 0.5.0rc4+standalone.7。验收分为三个互相独立的部分：本地包与签名器、线上功能、双账号隔离。
+当前 Python CLI 候选版为 `0.6.0rc2`，对应 `xhh-publisher-kit 0.3.0rc2`。新候选仅离线通过，live acceptance 未完成，未发布，也没有 `release_ready=true` 结论。最终字节的线上与权属确认按[人工门禁](agents/triage-labels.md)进入 `ready-for-human`，不能用离线测试解除。
+
+`v0.6.0rc1` tag wheel 的 Web 历史验收及 SHA-256 见[分版本记录](skill-kit-acceptance.md)。该记录与下文旧 App 记录都不覆盖 `0.6.0rc2`。
+
+## 0.5.0rc4+standalone.7 历史验收
+
+以下验收分为三个互相独立的部分：本地包与签名器、线上功能、双账号隔离。结果仅属于当时的固定产物。
 
 首个公开发布是 [GitHub Release v0.5.0rc4+standalone.7](https://github.com/HSJ-BanFan/xiaoheihe-api-collect/releases/tag/v0.5.0rc4+standalone.7)，随附 wheel、sdist 和 SHA256SUMS。在线文档地址为 <https://hsj-banfan.github.io/xiaoheihe-api-collect/>。
 
@@ -24,7 +30,7 @@
 
 ## 登录结果
 
-短信验证码流程是当前已验收的 App 登录方式。两种微信扫码流程都取得了 Web SSO 会话字段，但后续 App 与 Web 请求被平台要求重新登录。详见[登录与会话研究](research/authentication-and-signing.md)。
+短信验证码流程是历史 App 验收采用的登录方式。两种微信扫码流程都取得了 Web SSO 会话字段，但后续 App 与 Web 请求被平台要求重新登录。详见[登录与会话研究](research/authentication-and-signing.md)。
 
 观察到一个副作用，同一账号早前登录产生的旧别名 `personal` 会话不再通过 `/account/info`，平台返回 `status=relogin`；同一天新登录产生的两个会话仍然有效。这是观察结果，不构成对原因或会话上限的结论。
 

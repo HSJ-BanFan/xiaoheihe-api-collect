@@ -4,7 +4,7 @@
 
 ## Web 登录
 
-本包使用 `xhh-sdk 0.6.0rc1`。安装可选浏览器依赖后，Edge/Chrome 使用已有浏览器；选择 chromium 时另行运行 `python -m playwright install chromium`。
+本包使用 `xhh-sdk 0.6.0rc2`，当前候选 live acceptance 未完成。安装可选浏览器依赖后，Edge/Chrome 使用已有浏览器；选择 chromium 时另行运行 `python -m playwright install chromium`。
 
 ```console
 python -m pip install "playwright>=1.50,<2"

@@ -1,8 +1,18 @@
 # AI 发布包验收记录
 
+## 0.3.0rc2 未发布候选
+
+当前 `xhh-sdk 0.6.0rc2` 与 `xhh-publisher-kit 0.3.0rc2` 包含 tag 之后更新的 Web 签名。新候选仅离线通过，live acceptance 未完成，没有 `release_ready=true` 或发布就绪结论。离线构建、安装检查和合成请求不能替代真实平台验收。
+
+| 离线候选产物 | SHA-256 |
+| --- | --- |
+| `xhh_sdk-0.6.0rc2-py3-none-any.whl` | `ab6fca022611bac5bbd940553ad2bfe5c35176a0efadc559667af729d9ae0e65` |
+
+最终 wheel 的线上与权属确认按[人工门禁](agents/triage-labels.md)进入 `ready-for-human`。本次不改 tag、不发版、不升级已安装工具或迁移真实账号。旧 tag wheel 的摘要与下文验收事实保留，不套用到新字节。
+
 ## 0.3.0rc1 Web 预发布验收
 
-2026-10-09 的 `xhh-sdk 0.6.0rc1` 与 `xhh-publisher-kit 0.3.0rc1` 是新候选，不沿用后文旧版本的 `release_ready` 或图文验收结果。
+2026-10-09 的 `xhh-sdk 0.6.0rc1` 与 `xhh-publisher-kit 0.3.0rc1` 历史验收只属于 `v0.6.0rc1` / `skill-kit-v0.3.0rc1` tag 的固定产物，源码提交为 `e3e350d5724fa465d254a65ad16e241b6395a09f`。它不沿用后文旧版本的 `release_ready` 或图文验收结果，也不覆盖 tag 之后的候选字节。
 
 - 修复默认 App 分发递归；Web 模式由配置明确选择，不按鉴权失败自动切换。
 - Web 签名与官方 Creator 页一次实际请求的固定输入输出一致；官方页面提供小黑盒 App 扫码，不是微信扫码。

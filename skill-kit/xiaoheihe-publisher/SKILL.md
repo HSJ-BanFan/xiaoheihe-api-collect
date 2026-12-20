@@ -5,7 +5,7 @@ description: Use when 用户需要通过本地 CLI 登录小黑盒、上传自�
 
 # 小黑盒创作与发布
 
-本技能包含 `xhh-sdk 0.6.0rc1` 和受确认保护的发布入口。需要 Python 3.10+；Web 协议使用纯 Python 签名，不需要 Java/JAR；App 协议仍使用预编译签名器。协议由账号配置明确选择，失败时不自动换协议或账号。
+本技能包含 `xhh-sdk 0.6.0rc2` 和受确认保护的发布入口。当前 `xhh-publisher-kit 0.3.0rc2` 仅离线通过，live acceptance 未完成。需要 Python 3.10+；Web 协议使用纯 Python 签名，不需要 Java/JAR；App 协议仍使用预编译签名器。协议由账号配置明确选择，失败时不自动换协议或账号。
 
 脚本位置相对本文件。以当前 Python 执行 `scripts/xhh_cli.py` 或 `scripts/xhh_publish.py`，从任意工作目录均可使用。不要依赖全局安装的 `xhh-sdk`。缺少 `runtime/` 或完整性检查失败时，停止并取得完整发布包，不要跳过校验。
 

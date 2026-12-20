@@ -2,7 +2,11 @@
 
 ## Web protocol candidate
 
-Current candidate: `0.6.0rc1`.
+Current candidate: `0.6.0rc2`.
+
+This post-tag candidate includes the updated Web signer and has a separate
+version from the accepted `v0.6.0rc1` wheel. Live acceptance is incomplete.
+The `0.6.0rc1` acceptance record covers only its original tagged bytes.
 
 This candidate adds an explicit App or Web protocol, a pure Python Web signer,
 per-account protocol persistence, and an invocation-only `--protocol` override.

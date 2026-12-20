@@ -16,7 +16,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "scripts" / "build_skill_kit.py"
-WHEEL = ROOT / "cli" / "dist" / "web-candidate-final" / "xhh_sdk-0.6.0rc1-py3-none-any.whl"
+WHEEL = ROOT / "cli" / "dist" / "web-candidate-final" / "xhh_sdk-0.6.0rc2-py3-none-any.whl"
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")
 UPLOADED = {"url": "https://imgheybox.max-c.com/synthetic.png", "width": 1, "height": 1}
 
@@ -79,7 +79,7 @@ def test_deterministic_and_exact_wheel_members(kit, tmp_path):
     out = tmp_path / "second"
     result = run(BUILDER, "--wheel", WHEEL, "--out", out)
     assert result.returncode == 0, result.stderr
-    archive = "xhh-publisher-kit-0.3.0rc1.zip"
+    archive = "xhh-publisher-kit-0.3.0rc2.zip"
     assert (out / archive).read_bytes() == (kit.parent / archive).read_bytes()
     manifest = json.loads((kit / "kit-manifest.json").read_text())
     with zipfile.ZipFile(WHEEL) as wheel:
@@ -106,7 +106,7 @@ def test_moved_isolated_kit_uses_pinned_cli_and_renderer(kit, tmp_path):
     unrelated.mkdir()
     result = run(moved / "scripts" / "xhh_cli.py", "--version", cwd=unrelated)
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "xhh-sdk 0.6.0rc1"
+    assert result.stdout.strip() == "xhh-sdk 0.6.0rc2"
     result = run(moved / "scripts" / "xhh_publish.py", "plan", source(tmp_path),
                  "--account", "synthetic-test", "--mode", "draft", "--out", tmp_path / "op", cwd=unrelated)
     assert result.returncode == 0, result.stderr
@@ -636,11 +636,11 @@ def kit_definition():
 
 def test_web_release_definition_includes_exact_versioned_runtime():
     definition = kit_definition()
-    assert definition.KIT_VERSION == "0.3.0rc1"
-    assert definition.CLI_VERSION == "0.6.0rc1"
+    assert definition.KIT_VERSION == "0.3.0rc2"
+    assert definition.CLI_VERSION == "0.6.0rc2"
     assert "xhh_sdk/web_signer.py" in definition.RUNTIME_MEMBERS
     assert len(definition.RUNTIME_MEMBERS) == len(set(definition.RUNTIME_MEMBERS)) == 26
-    assert "xhh_sdk-0.6.0rc1.dist-info/METADATA" in definition.RUNTIME_MEMBERS
+    assert "xhh_sdk-0.6.0rc2.dist-info/METADATA" in definition.RUNTIME_MEMBERS
 
 
 @pytest.mark.parametrize("change", ["missing", "unknown", "duplicate"])

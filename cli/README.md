@@ -4,10 +4,11 @@ This CLI accompanies the document-led `xiaoheihe-api-collect` project. Read the
 parent project's interface documentation first. The package contains an offline
 catalogue and the retained Python client, not an official or complete API.
 
-Current candidate: `0.6.0rc1`. Web protocol support has offline tests and a
+Current candidate: `0.6.0rc2`. Web protocol support has offline tests and a
 clean-wheel fixture check. Version-specific online evidence is recorded in the
 [acceptance report](../docs/skill-kit-acceptance.md). A successful local build is
-not a release-ready claim, and older App acceptance does not cover this candidate.
+not a release-ready claim. Live acceptance for this candidate is incomplete;
+neither the accepted `v0.6.0rc1` wheel nor older App records cover its bytes.
 
 ## Inspect interfaces offline
 

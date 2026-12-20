@@ -9,9 +9,9 @@ import sys
 sys.dont_write_bytecode = True
 
 KIT_NAME = "xhh-publisher-kit"
-KIT_VERSION = "0.3.0rc1"
-CLI_VERSION = "0.6.0rc1"
-WHEEL_SHA256 = "c25496047c41db36590fbe3b4396ab0323900d40cfcf0f14b15d74e69f139fd2"
+KIT_VERSION = "0.3.0rc2"
+CLI_VERSION = "0.6.0rc2"
+WHEEL_SHA256 = "ab6fca022611bac5bbd940553ad2bfe5c35176a0efadc559667af729d9ae0e65"
 SOURCE_MEMBERS = (
     "SKILL.md", "LICENSE", "scripts/xhh_cli.py", "scripts/xhh_publish.py",
     "references/setup.md", "references/publishing.md",

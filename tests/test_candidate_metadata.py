@@ -34,6 +34,17 @@ def test_candidate_is_distinct_from_accepted_tag_wheel():
     assert kit["WHEEL_SHA256"] != ACCEPTED_WHEEL_SHA256
 
 
+def test_editable_lock_entry_matches_candidate_version():
+    lock = (ROOT / "cli/uv.lock").read_text(encoding="utf-8")
+    packages = [block for block in lock.split("[[package]]")[1:]
+                if re.search(r'^name = "xhh-sdk"$', block, re.MULTILINE)]
+    assert len(packages) == 1
+    package = packages[0]
+    assert re.search(r'^source = \{ editable = "\." \}$', package, re.MULTILINE)
+    locked_version = re.search(r'^version = "([^"]+)"$', package, re.MULTILINE).group(1)
+    assert locked_version == candidate(), "editable lock entry names another candidate"
+
+
 @pytest.mark.parametrize("path,template", [
     ("README.md", "CLI-{version}-informational.svg"),
     ("docs/first-release-gate.md", "当前 Python CLI 候选版为 `{version}`"),

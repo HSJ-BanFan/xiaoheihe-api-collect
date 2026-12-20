@@ -1,4 +1,7 @@
 # Pinned assets are verified by SHA-256 in scripts/check_repo.py, so Git must
 # never rewrite their bytes on checkout.
 docs/assets/* -text
+# routes.check_snapshot() hashes the catalog bytes directly; keep LF on
+# Windows checkouts even when core.autocrlf is enabled.
+cli/xhh_sdk/api_catalog.json -text
 skill-kit/** text eol=lf

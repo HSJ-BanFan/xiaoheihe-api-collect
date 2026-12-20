@@ -6,6 +6,7 @@ import importlib.util
 import json
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -28,6 +29,9 @@ EXTERNAL_REFERENCE = re.compile(r"<image|<script|<use|\bhref\s*=|url\s*\(\s*['\"
 # README.md links to `data/` as the raw snapshot directory; the docs site does
 # not stage raw snapshot JSON files.
 ALLOWED_UNSTAGED_DIR_LINKS = frozenset({"data"})
+# Text whose raw bytes are pinned by a SHA-256 constant at runtime. These files
+# must be immune to Git's checkout line-ending conversion.
+PINNED_CHECKOUT_FILES = ("cli/xhh_sdk/api_catalog.json",)
 
 
 def files(root):
@@ -295,11 +299,50 @@ def check_docs_site(root, *, extra_sources=None):
     return errors
 
 
+def check_pinned_checkout(root):
+    """Pinned raw bytes must survive Git's checkout line-ending conversion.
+
+    ``routes.check_snapshot()`` hashes the catalog file's bytes directly. A
+    Windows checkout with core.autocrlf enabled rewrites LF to CRLF unless
+    .gitattributes disables conversion, so check the bytes Git actually checks
+    out under that setting.
+    """
+    if not (root / ".git").exists():
+        return []
+    routes_path = root / "cli" / "xhh_sdk" / "routes.py"
+    if not routes_path.is_file():
+        return []
+    tree = ast.parse(routes_path.read_text(encoding="utf-8"))
+    expected = None
+    for node in tree.body:
+        if (isinstance(node, ast.Assign)
+                and any(isinstance(target, ast.Name) and target.id == "CATALOG_SHA256"
+                        for target in node.targets)):
+            expected = ast.literal_eval(node.value)
+    if expected is None:
+        return ["pinned digest constant missing: cli/xhh_sdk/routes.py CATALOG_SHA256"]
+    errors = []
+    with tempfile.TemporaryDirectory() as directory:
+        prefix = Path(directory).as_posix().rstrip("/") + "/"
+        result = subprocess.run(
+            ["git", "-C", str(root), "-c", "core.autocrlf=true", "checkout-index",
+             "--prefix", prefix, "--", *PINNED_CHECKOUT_FILES],
+            capture_output=True, text=True)
+        if result.returncode != 0:
+            return [f"pinned checkout check failed: {result.stderr.strip() or result.returncode}"]
+        for relative in PINNED_CHECKOUT_FILES:
+            target = Path(directory) / relative
+            if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != expected:
+                errors.append(f"checkout rewrites pinned bytes: {relative} (missing -text rule in .gitattributes)")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args()
-    errors = scan_files(args.root) + check_links(args.root) + check_docs_site(args.root) + check_reference(args.root)
+    errors = (scan_files(args.root) + check_links(args.root) + check_docs_site(args.root)
+              + check_reference(args.root) + check_pinned_checkout(args.root))
     for error in errors:
         print(error)
     if errors:

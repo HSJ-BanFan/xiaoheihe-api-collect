@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT 许可" />
   <img src="https://img.shields.io/badge/python-%3E%3D3.10-blue.svg" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/routes-448-informational.svg" alt="参考记录数" />
-  <img src="https://img.shields.io/badge/CLI-0.5.0rc4%2Bstandalone.7-informational.svg" alt="CLI 候选版本" />
+  <img src="https://img.shields.io/badge/CLI-0.6.0rc2-informational.svg" alt="CLI 候选版本" />
   <a href="https://github.com/HSJ-BanFan/xiaoheihe-api-collect/actions/workflows/offline-checks.yml"><img src="https://github.com/HSJ-BanFan/xiaoheihe-api-collect/actions/workflows/offline-checks.yml/badge.svg" alt="离线检查" /></a>
 </p>
 
@@ -61,7 +61,9 @@
 
 ## AI 发布技能包
 
-当前预发布是 `xhh-publisher-kit 0.3.0rc1` 与 `xhh-sdk 0.6.0rc1`，新增纯 Python Web 签名、账号协议选择、创作者计划和声明字段。[完整技能包](https://github.com/HSJ-BanFan/xiaoheihe-api-collect/releases/tag/skill-kit-v0.3.0rc1) 已按限定范围完成真实 Web 身份、图片上传、草稿、公开图文读回及清理验收，详见[分版本记录](docs/skill-kit-acceptance.md)。不承诺全部接口或平台长期可用。
+当前未发布候选是 `xhh-publisher-kit 0.3.0rc2` 与 `xhh-sdk 0.6.0rc2`，包含 tag 之后更新的 Web 签名。新候选仅离线通过，live acceptance 未完成，需按[人工门禁](docs/agents/triage-labels.md)独立验收最终字节。
+
+已发布的[完整技能包 0.3.0rc1](https://github.com/HSJ-BanFan/xiaoheihe-api-collect/releases/tag/skill-kit-v0.3.0rc1) 与 `v0.6.0rc1` tag wheel 曾按限定范围完成真实 Web 身份、图片上传、草稿、公开图文读回及清理验收。该结论只绑定历史字节，详见[分版本记录](docs/skill-kit-acceptance.md)。不承诺全部接口或平台长期可用。
 
 旧版[技能包 0.2.0rc1](https://github.com/HSJ-BanFan/xiaoheihe-api-collect/releases/tag/skill-kit-v0.2.0rc1) 内含原 `xhh-sdk 0.5.0rc4+standalone.7`，保留原 App 路径验收。Easel master 当前仍使用该固定版本，尚未切换到新 Web 工具包。接入项目使用完整工具包，不需要重建研究环境。
 

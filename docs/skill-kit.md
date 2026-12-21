@@ -1,11 +1,11 @@
 # AI 发布技能包
 
-`xhh-publisher-kit 0.3.0rc1` 是包含 `xhh-sdk 0.6.0rc1` 的 App/Web 候选入口。
+`xhh-publisher-kit 0.3.0rc2` 是包含 `xhh-sdk 0.6.0rc2` 的未发布 App/Web 候选入口。新候选仅离线通过，live acceptance 未完成，不能沿用旧 tag wheel 的验收结果。
 构建器按 `scripts/xhh_cli.py` 中的 SHA-256 固定候选 wheel 字节，不能把旧 `.7` 运行文件混进新包。
-本版已独立完成限定范围的 Web 图文验收，不复用旧 wheel 的线上结论。
+已发布的 `0.3.0rc1` 完成过限定范围的 Web 图文验收，该结论不覆盖当前候选。
 
-新包见 [0.3.0rc1](https://github.com/HSJ-BanFan/xiaoheihe-api-collect/releases/tag/skill-kit-v0.3.0rc1)，旧 [0.2.0rc1 App 技能包](https://github.com/HSJ-BanFan/xiaoheihe-api-collect/releases/tag/skill-kit-v0.2.0rc1) 继续保留。
-完整结果见[本轮验收记录](skill-kit-acceptance.md)，其中区分真实图文发帖、现有会话、新登录和模型执行结果。
+历史已发布包见 [0.3.0rc1](https://github.com/HSJ-BanFan/xiaoheihe-api-collect/releases/tag/skill-kit-v0.3.0rc1)，旧 [0.2.0rc1 App 技能包](https://github.com/HSJ-BanFan/xiaoheihe-api-collect/releases/tag/skill-kit-v0.2.0rc1) 继续保留。
+完整结果见[分版本验收记录](skill-kit-acceptance.md)，其中区分当前候选、历史真实图文发帖、现有会话、新登录和模型执行结果。
 
 解压后将完整的 `xiaoheihe-publisher/` 放到所用 Agent 的技能目录，例如 `~/.agents/skills/`。
 保留 runtime 和 manifest，不要只复制 SKILL.md。Easel 使用仓库内集成版本，不需要另行安装全局 CLI。
@@ -27,10 +27,10 @@
 在仓库根目录运行。输出目录必须不存在。
 
 ```console
-python scripts/build_skill_kit.py --wheel cli/dist/web-candidate-final/xhh_sdk-0.6.0rc1-py3-none-any.whl --out cli/dist/skill-kit-local
+python scripts/build_skill_kit.py --wheel cli/dist/web-candidate-final/xhh_sdk-0.6.0rc2-py3-none-any.whl --out cli/dist/skill-kit-local
 ```
 
-输出为展开的 `xiaoheihe-publisher/`、`xhh-publisher-kit-0.3.0rc1.zip` 和 `SHA256SUMS`。
+输出为展开的 `xiaoheihe-publisher/`、`xhh-publisher-kit-0.3.0rc2.zip` 和 `SHA256SUMS`。
 构建只复制九个明确列出的技能源码文件及 26 个候选 wheel 成员。
 kit-manifest.json 记录每个文件哈希及 SDK、kit 版本和输入 wheel 哈希。
 ZIP 固定顺序、时间、文件权限并使用无压缩条目，同样输入产生相同字节。

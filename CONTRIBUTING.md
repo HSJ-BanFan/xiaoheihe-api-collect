@@ -10,7 +10,9 @@
 2. 只修改有证据支持的字段。
 3. 为新增观察登记证据 ID、输入名称、摘要和 SHA-256。
 4. 运行 `python scripts/generate_reference.py`。
-5. 运行 `python scripts/check_repo.py` 和 `python -m unittest discover -s tests -v`。
+5. 在仓库根目录运行 `python scripts/check_repo.py` 和 `python -m pytest tests -q`。
+
+`python -m pytest tests -q` 与 [离线 CI](https://github.com/HSJ-BanFan/xiaoheihe-api-collect/blob/main/.github/workflows/offline-checks.yml) 一致，运行根目录 `tests/` 下的完整离线测试套件，包括 pytest 风格测试和 `unittest.TestCase` 测试。新检出先按该 CI 安装固定版本的测试与构建工具，并构建本地候选 wheel。
 
 不要直接编辑带有自动生成说明的接口页。业务分类目录也由同一份数据生成。
 
